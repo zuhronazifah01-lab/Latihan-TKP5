@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan TKP SKD - Paket 2</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f4f9; padding: 16px; }
+.container { max-width: 720px; margin: 0 auto; }
+#startScreen { display: flex; justify-content: center; align-items: center; min-height: 90vh; }
+.start-box { background: white; border-radius: 16px; padding: 36px 24px; text-align: center; max-width: 360px; width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.12); border-top: 8px solid #0b8043; }
+.start-box h2 { font-size: 22px; color: #202124; margin-bottom: 8px; }
+.start-sub { font-size: 14px; color: #5f6368; margin-bottom: 18px; }
+.info-box { background: #f1f3f4; border-radius: 10px; padding: 14px; margin: 0 0 16px; text-align: left; font-size: 13px; color: #3c4043; line-height: 2.2; }
+.warn { font-size: 12px; color: #c5221f; margin-bottom: 18px; }
+.btn-start { background: #0b8043; color: white; border: none; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; }
+#mainContent { display: none; }
+.sticky-bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 100; background: white; padding: 10px 14px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 14px; }
+.bar-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.prog-txt { font-size: 12px; color: #5f6368; }
+.timer { display: flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+.t-blue { background: #e8f0fe; color: #1a73e8; }
+.t-orange { background: #fff3e0; color: #e65100; }
+.t-red { background: #fce8e6; color: #c5221f; }
+.timer-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.prog-track { background: #e8eaed; border-radius: 6px; height: 6px; }
+.prog-fill { background: #0b8043; height: 6px; border-radius: 6px; width: 0%; }
+.header-card { background: white; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-top: 8px solid #0b8043; }
+.header-card h1 { font-size: 18px; color: #202124; margin-bottom: 6px; }
+.header-card p { font-size: 13px; color: #5f6368; line-height: 1.6; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bdg { background: #e6f4ea; color: #0b8043; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.sec { background: white; border-radius: 10px; padding: 11px 18px; margin: 16px 0 8px; border-left: 5px solid #0b8043; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.sec h2 { font-size: 13px; color: #0b8043; font-weight: 700; }
+.qcard { background: white; border-radius: 10px; padding: 16px 18px; margin-bottom: 9px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.qcard.err { border-left: 4px solid #ea4335; }
+.qmeta { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; flex-wrap: wrap; }
+.qnum { background: #0b8043; color: white; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; }
+.qmat { background: #fff3e0; color: #e65100; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.skbdg { display: none; margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 10px; color: white; }
+.skbdg.on { display: inline-block; }
+.sk5 { background: #34a853; }
+.sk4 { background: #1a73e8; }
+.sk3 { background: #f9ab00; color: #333; }
+.sk2 { background: #ff7043; }
+.sk1 { background: #ea4335; }
+.qtxt { font-size: 13px; color: #202124; line-height: 1.7; margin-bottom: 12px; }
+.opts { display: flex; flex-direction: column; gap: 7px; }
+.opt { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: 7px; border: 1px solid #dadce0; cursor: pointer; font-size: 13px; color: #3c4043; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+.opt input { margin-top: 2px; flex-shrink: 0; }
+.opt.sel { background: #e6f4ea; border-color: #0b8043; color: #0b8043; font-weight: 600; }
+.opt.ok { background: #e6f4ea; border-color: #34a853; color: #137333; font-weight: 600; }
+.opt.no { background: #fce8e6; border-color: #ea4335; color: #c5221f; }
+.submit-area { text-align: center; padding: 20px 0 40px; }
+.btn-sub { background: #0b8043; color: white; border: none; padding: 14px 40px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.alrt { background: #fce8e6; color: #c5221f; padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+.alrt.on { display: block; }
+.res { display: none; background: white; border-radius: 12px; padding: 26px 20px; text-align: center; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
+.res.on { display: block; }
+.res-score { font-size: 52px; font-weight: 700; color: #0b8043; }
+.res-max { font-size: 15px; color: #5f6368; }
+.res-label { font-size: 16px; font-weight: 700; color: #202124; margin: 8px 0; }
+.res-sub { font-size: 13px; color: #5f6368; margin-bottom: 14px; }
+.res-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; margin: 12px 0; }
+.res-table th { background: #f1f3f4; color: #5f6368; padding: 7px 10px; font-weight: 700; }
+.res-table td { padding: 7px 10px; border-bottom: 1px solid #f1f3f4; }
+.pill { background: #e6f4ea; color: #0b8043; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+.btn-rev { background: #34a853; color: white; border: none; padding: 11px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 5px 3px; }
+.btn-rst { background: #f1f3f4; color: #3c4043; border: none; padding: 11px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 5px 3px; }
+.overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 999; }
+.overlay.on { display: flex; justify-content: center; align-items: center; }
+.ov-box { background: white; border-radius: 14px; padding: 30px 24px; text-align: center; max-width: 320px; width: 88%; }
+.ov-box h2 { font-size: 20px; color: #c5221f; margin-bottom: 10px; }
+.ov-box p { font-size: 13px; color: #5f6368; margin-bottom: 18px; line-height: 1.6; }
+.btn-ov { background: #0b8043; color: white; border: none; padding: 13px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="overlay" id="overlay">
+  <div class="ov-box">
+    <h2>Waktu Habis!</h2>
+    <p>20 menit telah berlalu. Jawaban yang sudah diisi tetap tersimpan dan langsung dihitung skornya.</p>
+    <button class="btn-ov" id="btnOv">Lihat Hasil Skor</button>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="start-box">
+    <div style="font-size:48px;margin-bottom:12px;">&#128203;</div>
+    <h2>Latihan TKP SKD</h2>
+    <p class="start-sub">Paket 2 &mdash; HOTS Tingkat Tinggi</p>
+    <div class="info-box">
+      &#128203; 45 Soal &mdash; 6 Bagian Materi<br>
+      &#9201; Waktu: <strong>20 Menit</strong><br>
+      &#127919; Skor Maksimal: <strong>225 Poin</strong><br>
+      &#128247; Bisa di HP dan laptop
+    </div>
+    <p class="warn">&#9888; Timer langsung berjalan saat Mulai!</p>
+    <button class="btn-start" id="btnMulai">Mulai Latihan &#9654;</button>
+  </div>
+</div>
+
+<div id="mainContent">
+  <div class="sticky-bar">
+    <div class="bar-row">
+      <span class="prog-txt" id="progTxt">0 / 45 dijawab</span>
+      <div class="timer t-blue" id="timerBox">
+        <div class="timer-dot"></div>
+        <span id="timerTxt">20:00</span>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+  <div class="header-card">
+    <h1>&#128203; Latihan TKP SKD &mdash; Paket 2</h1>
+    <p>Baca setiap soal dengan seksama lalu pilih jawaban terbaik. Skor dihitung otomatis setelah selesai.</p>
+    <div class="badges">
+      <span class="bdg">45 Soal</span>
+      <span class="bdg">Skor 1-5</span>
+      <span class="bdg">Max 225</span>
+      <span class="bdg">20 Menit</span>
+    </div>
+  </div>
+  <div class="res" id="resPanel">
+    <div class="res-score" id="resScore">0</div>
+    <div class="res-max">dari 225 poin</div>
+    <div class="res-label" id="resLabel"></div>
+    <div class="res-sub" id="resSub"></div>
+    <table class="res-table" id="resTable"></table>
+    <div style="margin-top:12px;">
+      <button class="btn-rev" id="btnRev">&#128269; Lihat Jawaban Benar</button>
+      <button class="btn-rst" id="btnRst">&#128260; Ulangi</button>
+    </div>
+  </div>
+  <div class="alrt" id="alrt"></div>
+  <div id="formBody">
+<div class="sec"><h2>BAGIAN 1: PELAYANAN PUBLIK</h2></div>
+<div class="qcard" id="q1">
+<div class="qmeta"><span class="qnum">Soal 1</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb1"></span></div>
+<div class="qtxt">Anda adalah petugas loket di kantor kecamatan. Seorang warga lanjut usia datang mengurus perubahan data KK, namun tidak membawa salah satu syarat dokumen yang diperlukan. Warga tersebut tampak kelelahan dan mengatakan rumahnya sangat jauh. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o1_0"><input type="radio" name="q1" value="0" onchange="onAns(1,0)"><span><strong>A.</strong> Saya menjelaskan dokumen yang kurang dan menyarankan warga untuk beristirahat dulu sambil memberi tahu cara tercepat melengkapi persyaratan tersebut.</span></label>
+<label class="opt" id="o1_1"><input type="radio" name="q1" value="1" onchange="onAns(1,1)"><span><strong>B.</strong> Saya memproses permohonannya terlebih dahulu dan memintanya melengkapi dokumen keesokan harinya.</span></label>
+<label class="opt" id="o1_2"><input type="radio" name="q1" value="2" onchange="onAns(1,2)"><span><strong>C.</strong> Saya meminta warga kembali ketika dokumen sudah lengkap karena prosedur tidak bisa dilanggar.</span></label>
+<label class="opt" id="o1_3"><input type="radio" name="q1" value="3" onchange="onAns(1,3)"><span><strong>D.</strong> Saya menyarankan warga meminta bantuan keluarganya untuk mengambil dokumen yang kurang.</span></label>
+<label class="opt" id="o1_4"><input type="radio" name="q1" value="4" onchange="onAns(1,4)"><span><strong>E.</strong> Saya melayani dan mencatat kekurangan dokumennya untuk dilengkapi setelah surat selesai diterbitkan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q2">
+<div class="qmeta"><span class="qnum">Soal 2</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb2"></span></div>
+<div class="qtxt">Anda bekerja di bagian pengaduan masyarakat sebuah dinas. Seorang warga datang dengan emosi tinggi karena merasa permohonan izin usahanya sudah dua bulan tidak diproses. Ia mengancam akan melapor ke media. Bagaimana respons Anda?</div>
+<div class="opts">
+<label class="opt" id="o2_0"><input type="radio" name="q2" value="0" onchange="onAns(2,0)"><span><strong>A.</strong> Saya menenangkan warga, mengecek status berkasnya secara langsung, dan memberikan informasi progres serta estimasi penyelesaiannya.</span></label>
+<label class="opt" id="o2_1"><input type="radio" name="q2" value="1" onchange="onAns(2,1)"><span><strong>B.</strong> Saya meminta warga menunggu dan menyerahkan masalah ini kepada atasan karena mengancam melapor ke media.</span></label>
+<label class="opt" id="o2_2"><input type="radio" name="q2" value="2" onchange="onAns(2,2)"><span><strong>C.</strong> Saya meminta warga mengisi formulir pengaduan terlebih dahulu agar dapat diproses sesuai prosedur.</span></label>
+<label class="opt" id="o2_3"><input type="radio" name="q2" value="3" onchange="onAns(2,3)"><span><strong>D.</strong> Saya menjelaskan bahwa keterlambatan bukan kesalahan unit saya dan meminta warga menghubungi unit yang bersangkutan.</span></label>
+<label class="opt" id="o2_4"><input type="radio" name="q2" value="4" onchange="onAns(2,4)"><span><strong>E.</strong> Saya mencatat keluhan warga dan menjanjikan akan ditindaklanjuti dalam waktu tiga hari kerja.</span></label>
+</div>
+</div>
+<div class="qcard" id="q3">
+<div class="qmeta"><span class="qnum">Soal 3</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb3"></span></div>
+<div class="qtxt">Anda adalah staf di kantor dinas sosial. Ada seorang ibu yang datang menangis karena bantuan sosial yang biasa ia terima tiba-tiba dihentikan tanpa pemberitahuan, sementara kondisi ekonominya sangat memprihatinkan. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o3_0"><input type="radio" name="q3" value="0" onchange="onAns(3,0)"><span><strong>A.</strong> Saya mendengarkan keluhannya dengan penuh empati, menelusuri data penerimaan bantuan sosialnya, dan menjelaskan langkah yang bisa ditempuh untuk mengajukan keberatan.</span></label>
+<label class="opt" id="o3_1"><input type="radio" name="q3" value="1" onchange="onAns(3,1)"><span><strong>B.</strong> Saya memintanya melengkapi dokumen persyaratan pengajuan kembali dan datang sesuai jadwal yang ditentukan.</span></label>
+<label class="opt" id="o3_2"><input type="radio" name="q3" value="2" onchange="onAns(3,2)"><span><strong>C.</strong> Saya menjelaskan bahwa penghentian bantuan adalah kebijakan pusat yang tidak bisa diubah di tingkat dinas.</span></label>
+<label class="opt" id="o3_3"><input type="radio" name="q3" value="3" onchange="onAns(3,3)"><span><strong>D.</strong> Saya menyarankannya untuk menghubungi RT atau RW setempat untuk diusulkan kembali sebagai penerima bantuan.</span></label>
+<label class="opt" id="o3_4"><input type="radio" name="q3" value="4" onchange="onAns(3,4)"><span><strong>E.</strong> Saya meminta nomor kontaknya dan berjanji akan menghubungi jika sudah mendapat kejelasan dari bagian data.</span></label>
+</div>
+</div>
+<div class="qcard" id="q4">
+<div class="qmeta"><span class="qnum">Soal 4</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb4"></span></div>
+<div class="qtxt">Anda bertugas di unit pelayanan terpadu. Di meja Anda terdapat antrean panjang, sementara rekan kerja di sebelah Anda sudah selesai melayani dan terlihat santai bermain ponsel. Apa tindakan Anda?</div>
+<div class="opts">
+<label class="opt" id="o4_0"><input type="radio" name="q4" value="0" onchange="onAns(4,0)"><span><strong>A.</strong> Saya meminta rekan tersebut membantu melayani warga yang masih antre di meja saya agar pelayanan lebih cepat.</span></label>
+<label class="opt" id="o4_1"><input type="radio" name="q4" value="1" onchange="onAns(4,1)"><span><strong>B.</strong> Saya tetap melayani sendiri karena sudah ada pembagian tugas masing-masing loket.</span></label>
+<label class="opt" id="o4_2"><input type="radio" name="q4" value="2" onchange="onAns(4,2)"><span><strong>C.</strong> Saya melaporkan situasi ini kepada atasan agar rekan tersebut diberi instruksi membantu.</span></label>
+<label class="opt" id="o4_3"><input type="radio" name="q4" value="3" onchange="onAns(4,3)"><span><strong>D.</strong> Saya menegur rekan tersebut secara langsung di depan warga agar segera membantu.</span></label>
+<label class="opt" id="o4_4"><input type="radio" name="q4" value="4" onchange="onAns(4,4)"><span><strong>E.</strong> Saya melanjutkan melayani sendiri sambil mempercepat proses agar antrean cepat habis.</span></label>
+</div>
+</div>
+<div class="qcard" id="q5">
+<div class="qmeta"><span class="qnum">Soal 5</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb5"></span></div>
+<div class="qtxt">Anda adalah kepala seksi pelayanan di kelurahan. Anda mengetahui bahwa salah satu staf sering mempersulit warga dengan meminta dokumen tambahan di luar ketentuan. Beberapa warga sudah mengeluhkan hal ini kepada Anda. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o5_0"><input type="radio" name="q5" value="0" onchange="onAns(5,0)"><span><strong>A.</strong> Saya memanggil staf tersebut, menjelaskan standar prosedur yang benar, memberi peringatan resmi, dan memantau kinerjanya secara berkala.</span></label>
+<label class="opt" id="o5_1"><input type="radio" name="q5" value="1" onchange="onAns(5,1)"><span><strong>B.</strong> Saya menegur staf tersebut secara lisan dan mengingatkan agar tidak mengulangi perbuatan tersebut.</span></label>
+<label class="opt" id="o5_2"><input type="radio" name="q5" value="2" onchange="onAns(5,2)"><span><strong>C.</strong> Saya melaporkan staf tersebut kepada atasan dan menyerahkan penanganannya kepada pimpinan.</span></label>
+<label class="opt" id="o5_3"><input type="radio" name="q5" value="3" onchange="onAns(5,3)"><span><strong>D.</strong> Saya meminta warga yang merasa dirugikan untuk melapor secara resmi melalui aplikasi pengaduan.</span></label>
+<label class="opt" id="o5_4"><input type="radio" name="q5" value="4" onchange="onAns(5,4)"><span><strong>E.</strong> Saya membuat pengumuman tertulis kepada seluruh staf tentang larangan meminta dokumen di luar ketentuan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q6">
+<div class="qmeta"><span class="qnum">Soal 6</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb6"></span></div>
+<div class="qtxt">Anda bekerja sebagai petugas Puskesmas. Seorang pasien datang tanpa membawa kartu BPJS dan mengeluh sakit parah. Ia tidak mampu membayar biaya pengobatan secara mandiri. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o6_0"><input type="radio" name="q6" value="0" onchange="onAns(6,0)"><span><strong>A.</strong> Saya tetap memberikan pelayanan medis awal yang dibutuhkan sambil membantu pasien mengurus kelengkapan administrasi BPJS-nya.</span></label>
+<label class="opt" id="o6_1"><input type="radio" name="q6" value="1" onchange="onAns(6,1)"><span><strong>B.</strong> Saya meminta pasien pulang dahulu untuk mengambil kartu BPJS dan kembali ke Puskesmas.</span></label>
+<label class="opt" id="o6_2"><input type="radio" name="q6" value="2" onchange="onAns(6,2)"><span><strong>C.</strong> Saya menyarankan pasien pergi ke rumah sakit umum karena Puskesmas hanya melayani peserta BPJS.</span></label>
+<label class="opt" id="o6_3"><input type="radio" name="q6" value="3" onchange="onAns(6,3)"><span><strong>D.</strong> Saya menghubungi keluarga pasien agar membawa dokumen yang diperlukan sebelum pelayanan diberikan.</span></label>
+<label class="opt" id="o6_4"><input type="radio" name="q6" value="4" onchange="onAns(6,4)"><span><strong>E.</strong> Saya memberikan pelayanan darurat sambil mencatat data pasien untuk diurus administrasinya kemudian.</span></label>
+</div>
+</div>
+<div class="qcard" id="q7">
+<div class="qmeta"><span class="qnum">Soal 7</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb7"></span></div>
+<div class="qtxt">Anda adalah petugas sensus yang sedang mendata penduduk. Di salah satu rumah, penghuni menolak memberikan informasi karena takut datanya disalahgunakan. Bagaimana respons Anda?</div>
+<div class="opts">
+<label class="opt" id="o7_0"><input type="radio" name="q7" value="0" onchange="onAns(7,0)"><span><strong>A.</strong> Saya menjelaskan tujuan sensus, dasar hukumnya, serta jaminan kerahasiaan data secara sabar dan mudah dipahami.</span></label>
+<label class="opt" id="o7_1"><input type="radio" name="q7" value="1" onchange="onAns(7,1)"><span><strong>B.</strong> Saya mencatat rumah tersebut sebagai tidak kooperatif dan melanjutkan ke rumah berikutnya.</span></label>
+<label class="opt" id="o7_2"><input type="radio" name="q7" value="2" onchange="onAns(7,2)"><span><strong>C.</strong> Saya meminta penghuni menghubungi kantor dinas jika ingin mendapat penjelasan lebih lanjut.</span></label>
+<label class="opt" id="o7_3"><input type="radio" name="q7" value="3" onchange="onAns(7,3)"><span><strong>D.</strong> Saya memperlihatkan surat tugas dan meminta penghuni memenuhi kewajibannya sebagai warga negara.</span></label>
+<label class="opt" id="o7_4"><input type="radio" name="q7" value="4" onchange="onAns(7,4)"><span><strong>E.</strong> Saya mengisi data dengan informasi yang tersedia dari catatan kelurahan agar sensus tetap dapat diselesaikan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q8">
+<div class="qmeta"><span class="qnum">Soal 8</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb8"></span></div>
+<div class="qtxt">Anda bekerja di bagian perizinan. Seorang pemohon mengeluh karena izin usahanya belum keluar padahal sudah melewati batas waktu yang dijanjikan. Setelah dicek, ternyata berkasnya tertahan di meja pejabat yang sedang dinas luar kota. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o8_0"><input type="radio" name="q8" value="0" onchange="onAns(8,0)"><span><strong>A.</strong> Saya segera menghubungi pejabat yang bersangkutan untuk minta tanda tangan elektronik atau mendelegasikan kepada pejabat pengganti, lalu menginformasikan perkembangan kepada pemohon.</span></label>
+<label class="opt" id="o8_1"><input type="radio" name="q8" value="1" onchange="onAns(8,1)"><span><strong>B.</strong> Saya meminta pemohon bersabar dan menunggu hingga pejabat kembali karena prosedur mengharuskan tanda tangan asli.</span></label>
+<label class="opt" id="o8_2"><input type="radio" name="q8" value="2" onchange="onAns(8,2)"><span><strong>C.</strong> Saya menyampaikan permintaan maaf dan meminta pemohon kembali dua hari lagi ketika pejabat sudah kembali.</span></label>
+<label class="opt" id="o8_3"><input type="radio" name="q8" value="3" onchange="onAns(8,3)"><span><strong>D.</strong> Saya melaporkan masalah ini kepada atasan dan menyerahkan penyelesaiannya kepada pimpinan.</span></label>
+<label class="opt" id="o8_4"><input type="radio" name="q8" value="4" onchange="onAns(8,4)"><span><strong>E.</strong> Saya mengeluarkan surat keterangan sementara sambil menunggu tanda tangan pejabat yang bersangkutan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q9">
+<div class="qmeta"><span class="qnum">Soal 9</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb9"></span></div>
+<div class="qtxt">Saat jam pelayanan hampir berakhir, masih ada beberapa warga yang sedang mengantre. Atasan Anda memberi isyarat untuk menutup loket tepat waktu karena ada rapat mendadak. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o9_0"><input type="radio" name="q9" value="0" onchange="onAns(9,0)"><span><strong>A.</strong> Saya menyelesaikan pelayanan warga yang sudah antre sebelum jam tutup, kemudian menyampaikan situasi ini kepada atasan secara langsung.</span></label>
+<label class="opt" id="o9_1"><input type="radio" name="q9" value="1" onchange="onAns(9,1)"><span><strong>B.</strong> Saya segera menutup loket sesuai instruksi atasan dan meminta warga yang tersisa untuk datang kembali esok hari.</span></label>
+<label class="opt" id="o9_2"><input type="radio" name="q9" value="2" onchange="onAns(9,2)"><span><strong>C.</strong> Saya melayani warga yang masih antre namun dengan proses yang dipercepat tanpa memastikan kelengkapan data.</span></label>
+<label class="opt" id="o9_3"><input type="radio" name="q9" value="3" onchange="onAns(9,3)"><span><strong>D.</strong> Saya meminta rekan lain untuk melanjutkan pelayanan sementara saya menghadiri rapat bersama atasan.</span></label>
+<label class="opt" id="o9_4"><input type="radio" name="q9" value="4" onchange="onAns(9,4)"><span><strong>E.</strong> Saya menutup loket dan menawarkan warga untuk menghubungi nomor layanan agar bisa dilayani di hari berikutnya.</span></label>
+</div>
+</div>
+<div class="qcard" id="q10">
+<div class="qmeta"><span class="qnum">Soal 10</span><span class="qmat">Pelayanan Publik</span><span class="skbdg" id="sb10"></span></div>
+<div class="qtxt">Anda adalah koordinator pelayanan publik di instansi Anda. Survei kepuasan masyarakat menunjukkan nilai rendah di aspek kecepatan pelayanan. Apa langkah pertama yang Anda ambil?</div>
+<div class="opts">
+<label class="opt" id="o10_0"><input type="radio" name="q10" value="0" onchange="onAns(10,0)"><span><strong>A.</strong> Saya menganalisis alur pelayanan yang ada, mengidentifikasi hambatan utama, dan mengusulkan perbaikan prosedur kepada pimpinan.</span></label>
+<label class="opt" id="o10_1"><input type="radio" name="q10" value="1" onchange="onAns(10,1)"><span><strong>B.</strong> Saya menginstruksikan staf untuk bekerja lebih cepat dan mengurangi waktu pelayanan per warga.</span></label>
+<label class="opt" id="o10_2"><input type="radio" name="q10" value="2" onchange="onAns(10,2)"><span><strong>C.</strong> Saya menambah jumlah loket pelayanan agar antrean lebih cepat terselesaikan.</span></label>
+<label class="opt" id="o10_3"><input type="radio" name="q10" value="3" onchange="onAns(10,3)"><span><strong>D.</strong> Saya meminta staf memberikan penjelasan yang lebih singkat kepada warga agar waktu pelayanan berkurang.</span></label>
+<label class="opt" id="o10_4"><input type="radio" name="q10" value="4" onchange="onAns(10,4)"><span><strong>E.</strong> Saya menyarankan pimpinan untuk merekrut staf baru karena jumlah petugas tidak mencukupi kebutuhan.</span></label>
+</div>
+</div>
+<div class="sec"><h2>BAGIAN 2: JEJARING KERJA</h2></div>
+<div class="qcard" id="q11">
+<div class="qmeta"><span class="qnum">Soal 11</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb11"></span></div>
+<div class="qtxt">Anda baru saja dipindahtugaskan ke unit baru. Rekan-rekan di unit tersebut sudah memiliki cara kerja yang sudah lama terjalin dan tampak kurang terbuka terhadap orang baru. Apa yang Anda lakukan untuk membangun hubungan kerja yang baik?</div>
+<div class="opts">
+<label class="opt" id="o11_0"><input type="radio" name="q11" value="0" onchange="onAns(11,0)"><span><strong>A.</strong> Saya aktif menawarkan bantuan, mendengarkan cara kerja yang sudah ada, dan secara bertahap memperkenalkan pengalaman saya bila dirasa relevan.</span></label>
+<label class="opt" id="o11_1"><input type="radio" name="q11" value="1" onchange="onAns(11,1)"><span><strong>B.</strong> Saya langsung memperkenalkan cara kerja dari unit lama yang lebih efisien agar segera diterima oleh tim.</span></label>
+<label class="opt" id="o11_2"><input type="radio" name="q11" value="2" onchange="onAns(11,2)"><span><strong>C.</strong> Saya fokus mengerjakan tugas sendiri dengan baik dan membiarkan hubungan sosial terbentuk secara alami.</span></label>
+<label class="opt" id="o11_3"><input type="radio" name="q11" value="3" onchange="onAns(11,3)"><span><strong>D.</strong> Saya mencari satu orang yang paling berpengaruh di unit tersebut dan membangun kedekatan dengannya terlebih dahulu.</span></label>
+<label class="opt" id="o11_4"><input type="radio" name="q11" value="4" onchange="onAns(11,4)"><span><strong>E.</strong> Saya mengajak rekan-rekan makan siang bersama agar suasana lebih akrab dan hubungan cepat terjalin.</span></label>
+</div>
+</div>
+<div class="qcard" id="q12">
+<div class="qmeta"><span class="qnum">Soal 12</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb12"></span></div>
+<div class="qtxt">Anda ditugaskan menjadi wakil instansi dalam pertemuan koordinasi lintas lembaga. Peserta pertemuan tersebut adalah pejabat dari kementerian, LSM, dan akademisi. Bagaimana sikap Anda selama pertemuan berlangsung?</div>
+<div class="opts">
+<label class="opt" id="o12_0"><input type="radio" name="q12" value="0" onchange="onAns(12,0)"><span><strong>A.</strong> Saya hadir dengan persiapan yang matang, menyampaikan posisi instansi secara jelas, dan tetap terbuka terhadap masukan dari peserta lain.</span></label>
+<label class="opt" id="o12_1"><input type="radio" name="q12" value="1" onchange="onAns(12,1)"><span><strong>B.</strong> Saya mempertahankan posisi instansi dalam setiap diskusi karena saya mewakili lembaga dan tidak boleh terlihat ragu.</span></label>
+<label class="opt" id="o12_2"><input type="radio" name="q12" value="2" onchange="onAns(12,2)"><span><strong>C.</strong> Saya lebih banyak mendengarkan dan menghindari menyampaikan pendapat yang berpotensi kontroversial.</span></label>
+<label class="opt" id="o12_3"><input type="radio" name="q12" value="3" onchange="onAns(12,3)"><span><strong>D.</strong> Saya memanfaatkan pertemuan ini terutama untuk membangun koneksi personal dengan peserta yang berpengaruh.</span></label>
+<label class="opt" id="o12_4"><input type="radio" name="q12" value="4" onchange="onAns(12,4)"><span><strong>E.</strong> Saya menyampaikan semua informasi instansi secara terbuka tanpa menyaring mana yang boleh dipublikasikan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q13">
+<div class="qmeta"><span class="qnum">Soal 13</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb13"></span></div>
+<div class="qtxt">Rekan kerja Anda dari divisi lain tidak merespons email koordinasi yang sudah Anda kirimkan selama dua minggu, padahal progres proyek bergantung pada kontribusinya. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o13_0"><input type="radio" name="q13" value="0" onchange="onAns(13,0)"><span><strong>A.</strong> Saya menghubungi rekan tersebut melalui telepon, menjelaskan urgensinya, dan jika tidak berhasil saya koordinasikan dengan atasan masing-masing.</span></label>
+<label class="opt" id="o13_1"><input type="radio" name="q13" value="1" onchange="onAns(13,1)"><span><strong>B.</strong> Saya langsung melapor ke pimpinan kedua divisi agar ada tekanan formal yang mendorong rekan tersebut untuk merespons.</span></label>
+<label class="opt" id="o13_2"><input type="radio" name="q13" value="2" onchange="onAns(13,2)"><span><strong>C.</strong> Saya mengerjakan sendiri bagian yang seharusnya menjadi tanggung jawab rekan tersebut agar proyek tidak terhambat.</span></label>
+<label class="opt" id="o13_3"><input type="radio" name="q13" value="3" onchange="onAns(13,3)"><span><strong>D.</strong> Saya mengirim ulang email dengan menambahkan CC ke seluruh jajaran pimpinan agar ada tekanan sosial.</span></label>
+<label class="opt" id="o13_4"><input type="radio" name="q13" value="4" onchange="onAns(13,4)"><span><strong>E.</strong> Saya menunggu beberapa hari lagi sambil berharap rekan tersebut akan merespons ketika sudah tidak sibuk.</span></label>
+</div>
+</div>
+<div class="qcard" id="q14">
+<div class="qmeta"><span class="qnum">Soal 14</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb14"></span></div>
+<div class="qtxt">Anda adalah manajer SDM. Perusahaan membutuhkan kerja sama dengan lembaga pelatihan eksternal untuk meningkatkan kompetensi karyawan, namun Anda tidak memiliki koneksi di bidang tersebut. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o14_0"><input type="radio" name="q14" value="0" onchange="onAns(14,0)"><span><strong>A.</strong> Saya proaktif mencari referensi lembaga pelatihan terpercaya melalui jaringan profesional, asosiasi industri, dan rekomendasi kolega dari perusahaan lain.</span></label>
+<label class="opt" id="o14_1"><input type="radio" name="q14" value="1" onchange="onAns(14,1)"><span><strong>B.</strong> Saya mencari lembaga pelatihan melalui internet dan memilih yang tarifnya paling terjangkau.</span></label>
+<label class="opt" id="o14_2"><input type="radio" name="q14" value="2" onchange="onAns(14,2)"><span><strong>C.</strong> Saya meminta karyawan senior yang punya jaringan luas untuk membantu mencari lembaga pelatihan yang sesuai.</span></label>
+<label class="opt" id="o14_3"><input type="radio" name="q14" value="3" onchange="onAns(14,3)"><span><strong>D.</strong> Saya mengusulkan kepada pimpinan untuk merekrut tenaga ahli internal saja agar tidak bergantung pada pihak eksternal.</span></label>
+<label class="opt" id="o14_4"><input type="radio" name="q14" value="4" onchange="onAns(14,4)"><span><strong>E.</strong> Saya menunggu hingga ada tawaran kerja sama dari lembaga pelatihan yang datang sendiri ke perusahaan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q15">
+<div class="qmeta"><span class="qnum">Soal 15</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb15"></span></div>
+<div class="qtxt">Anda diundang menjadi pembicara dalam seminar nasional. Setelah acara, banyak peserta dari berbagai daerah antusias bertukar kontak dan berminat menjalin kerja sama. Apa yang Anda lakukan setelah seminar berakhir?</div>
+<div class="opts">
+<label class="opt" id="o15_0"><input type="radio" name="q15" value="0" onchange="onAns(15,0)"><span><strong>A.</strong> Saya mengirim pesan tindak lanjut kepada peserta yang relevan, mendokumentasikan kontak mereka, dan menjaga komunikasi secara berkala.</span></label>
+<label class="opt" id="o15_1"><input type="radio" name="q15" value="1" onchange="onAns(15,1)"><span><strong>B.</strong> Saya membagikan kartu nama kepada semua peserta tanpa seleksi karena jaringan yang luas lebih berharga.</span></label>
+<label class="opt" id="o15_2"><input type="radio" name="q15" value="2" onchange="onAns(15,2)"><span><strong>C.</strong> Saya menunggu peserta yang benar-benar serius untuk menghubungi saya terlebih dahulu.</span></label>
+<label class="opt" id="o15_3"><input type="radio" name="q15" value="3" onchange="onAns(15,3)"><span><strong>D.</strong> Saya mengarahkan semua permintaan kerja sama langsung ke pimpinan karena saya tidak berwenang berkomitmen.</span></label>
+<label class="opt" id="o15_4"><input type="radio" name="q15" value="4" onchange="onAns(15,4)"><span><strong>E.</strong> Saya membuat grup media sosial dengan seluruh peserta sebagai wadah diskusi kolektif.</span></label>
+</div>
+</div>
+<div class="qcard" id="q16">
+<div class="qmeta"><span class="qnum">Soal 16</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb16"></span></div>
+<div class="qtxt">Anda mengetahui bahwa instansi Anda sedang membutuhkan data riset yang dimiliki oleh instansi lain. Namun, hubungan kedua instansi sedang kurang harmonis akibat perselisihan di level pimpinan. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o16_0"><input type="radio" name="q16" value="0" onchange="onAns(16,0)"><span><strong>A.</strong> Saya melaporkan kebutuhan tersebut kepada atasan dan meminta arahan untuk pendekatan komunikasi yang tepat tanpa memperburuk hubungan kedua instansi.</span></label>
+<label class="opt" id="o16_1"><input type="radio" name="q16" value="1" onchange="onAns(16,1)"><span><strong>B.</strong> Saya menghubungi langsung rekan di instansi tersebut secara pribadi tanpa sepengetahuan atasan karena hubungan kerja tidak harus terpengaruh konflik pimpinan.</span></label>
+<label class="opt" id="o16_2"><input type="radio" name="q16" value="2" onchange="onAns(16,2)"><span><strong>C.</strong> Saya menunggu hubungan kedua instansi membaik sebelum melakukan pendekatan apapun.</span></label>
+<label class="opt" id="o16_3"><input type="radio" name="q16" value="3" onchange="onAns(16,3)"><span><strong>D.</strong> Saya menggunakan pihak ketiga sebagai perantara untuk mendapatkan data yang diperlukan.</span></label>
+<label class="opt" id="o16_4"><input type="radio" name="q16" value="4" onchange="onAns(16,4)"><span><strong>E.</strong> Saya mencari data tersebut dari sumber alternatif meski kualitasnya mungkin tidak sebaik milik instansi tersebut.</span></label>
+</div>
+</div>
+<div class="qcard" id="q17">
+<div class="qmeta"><span class="qnum">Soal 17</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb17"></span></div>
+<div class="qtxt">Anda adalah ketua tim yang berkoordinasi dengan tim dari instansi mitra. Terjadi perselisihan terbuka antara anggota tim Anda dan anggota tim mitra akibat perbedaan metode kerja. Bagaimana Anda menyikapi situasi ini?</div>
+<div class="opts">
+<label class="opt" id="o17_0"><input type="radio" name="q17" value="0" onchange="onAns(17,0)"><span><strong>A.</strong> Saya memfasilitasi pertemuan bersama untuk mendiskusikan perbedaan secara terbuka dan mencari titik temu yang mengakomodasi kebutuhan kedua belah pihak.</span></label>
+<label class="opt" id="o17_1"><input type="radio" name="q17" value="1" onchange="onAns(17,1)"><span><strong>B.</strong> Saya mendukung penuh posisi tim saya karena solidaritas internal harus dijaga sambil tetap bernegosiasi.</span></label>
+<label class="opt" id="o17_2"><input type="radio" name="q17" value="2" onchange="onAns(17,2)"><span><strong>C.</strong> Saya meminta kedua pihak saling memaafkan dan melanjutkan pekerjaan tanpa membahas perbedaan secara mendalam.</span></label>
+<label class="opt" id="o17_3"><input type="radio" name="q17" value="3" onchange="onAns(17,3)"><span><strong>D.</strong> Saya melaporkan konflik kepada pimpinan masing-masing instansi agar ada keputusan dari level yang lebih tinggi.</span></label>
+<label class="opt" id="o17_4"><input type="radio" name="q17" value="4" onchange="onAns(17,4)"><span><strong>E.</strong> Saya membagi pekerjaan secara terpisah sehingga kedua tim dapat bekerja paralel tanpa interaksi intensif.</span></label>
+</div>
+</div>
+<div class="qcard" id="q18">
+<div class="qmeta"><span class="qnum">Soal 18</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb18"></span></div>
+<div class="qtxt">Mantan rekan kerja Anda yang kini bekerja di perusahaan swasta menghubungi Anda dan meminta data internal instansi dengan alasan untuk keperluan riset bisnisnya. Ia selama ini dikenal sebagai orang yang bisa dipercaya. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o18_0"><input type="radio" name="q18" value="0" onchange="onAns(18,0)"><span><strong>A.</strong> Saya menolak dengan sopan dan mengarahkannya pada prosedur resmi permohonan data atau informasi publik yang dapat diakses.</span></label>
+<label class="opt" id="o18_1"><input type="radio" name="q18" value="1" onchange="onAns(18,1)"><span><strong>B.</strong> Saya membantu karena ia adalah orang yang dipercaya dan informasi yang diminta tidak terlalu sensitif.</span></label>
+<label class="opt" id="o18_2"><input type="radio" name="q18" value="2" onchange="onAns(18,2)"><span><strong>C.</strong> Saya memintanya mengajukan permohonan resmi tertulis ke instansi, meski secara pribadi saya berjanji membantu mempercepat prosesnya.</span></label>
+<label class="opt" id="o18_3"><input type="radio" name="q18" value="3" onchange="onAns(18,3)"><span><strong>D.</strong> Saya memberikan informasi yang bersifat umum saja sebagai penghargaan atas hubungan baik selama ini.</span></label>
+<label class="opt" id="o18_4"><input type="radio" name="q18" value="4" onchange="onAns(18,4)"><span><strong>E.</strong> Saya berkonsultasi kepada atasan terlebih dahulu sebelum memberikan jawaban apapun kepada mantan rekan tersebut.</span></label>
+</div>
+</div>
+<div class="qcard" id="q19">
+<div class="qmeta"><span class="qnum">Soal 19</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb19"></span></div>
+<div class="qtxt">Dalam sebuah rapat koordinasi yang Anda ikuti sebagai peserta biasa, terjadi ketegangan antara dua peserta dari instansi berbeda yang saling tidak sepakat. Suasana mulai memanas dan moderator tampak kesulitan. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o19_0"><input type="radio" name="q19" value="0" onchange="onAns(19,0)"><span><strong>A.</strong> Saya menawarkan sudut pandang netral yang dapat menjembatani perbedaan jika konteksnya memungkinkan, tanpa berpihak pada salah satu pihak.</span></label>
+<label class="opt" id="o19_1"><input type="radio" name="q19" value="1" onchange="onAns(19,1)"><span><strong>B.</strong> Saya tidak ikut campur karena saya hanya peserta biasa dan tidak memiliki otoritas untuk menengahi.</span></label>
+<label class="opt" id="o19_2"><input type="radio" name="q19" value="2" onchange="onAns(19,2)"><span><strong>C.</strong> Saya mendukung pihak yang argumennya paling kuat secara substansi meskipun bukan instansi saya.</span></label>
+<label class="opt" id="o19_3"><input type="radio" name="q19" value="3" onchange="onAns(19,3)"><span><strong>D.</strong> Saya menyampaikan kepada moderator secara diam-diam bahwa suasana perlu dikelola agar lebih kondusif.</span></label>
+<label class="opt" id="o19_4"><input type="radio" name="q19" value="4" onchange="onAns(19,4)"><span><strong>E.</strong> Saya mengusulkan jeda singkat kepada moderator sebagai cara de-eskalasi sebelum ketegangan semakin memuncak.</span></label>
+</div>
+</div>
+<div class="qcard" id="q20">
+<div class="qmeta"><span class="qnum">Soal 20</span><span class="qmat">Jejaring Kerja</span><span class="skbdg" id="sb20"></span></div>
+<div class="qtxt">Anda menyadari bahwa atasan Anda tidak memiliki jaringan yang kuat di bidang tertentu yang sangat dibutuhkan untuk program strategis instansi, sementara Anda memiliki koneksi tersebut. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o20_0"><input type="radio" name="q20" value="0" onchange="onAns(20,0)"><span><strong>A.</strong> Saya proaktif mengusulkan kepada atasan untuk memanfaatkan jaringan tersebut dan menawarkan diri sebagai penghubung dengan seizin atasan.</span></label>
+<label class="opt" id="o20_1"><input type="radio" name="q20" value="1" onchange="onAns(20,1)"><span><strong>B.</strong> Saya menggunakan jaringan secara mandiri untuk memajukan program tanpa menunggu arahan karena menunggu hanya memperlambat.</span></label>
+<label class="opt" id="o20_2"><input type="radio" name="q20" value="2" onchange="onAns(20,2)"><span><strong>C.</strong> Saya menyimpan jaringan tersebut sebagai aset pribadi agar tidak menimbulkan kesan melampaui wewenang atasan.</span></label>
+<label class="opt" id="o20_3"><input type="radio" name="q20" value="3" onchange="onAns(20,3)"><span><strong>D.</strong> Saya menyarankan atasan untuk membangun jaringannya sendiri melalui kegiatan profesional.</span></label>
+<label class="opt" id="o20_4"><input type="radio" name="q20" value="4" onchange="onAns(20,4)"><span><strong>E.</strong> Saya memperkenalkan atasan langsung kepada kontak-kontak penting agar atasan dapat mengelola sendiri hubungan tersebut.</span></label>
+</div>
+</div>
+<div class="sec"><h2>BAGIAN 3: SOSIAL BUDAYA</h2></div>
+<div class="qcard" id="q21">
+<div class="qmeta"><span class="qnum">Soal 21</span><span class="qmat">Sosial Budaya</span><span class="skbdg" id="sb21"></span></div>
+<div class="qtxt">Anda bertugas di daerah terpencil yang memiliki budaya adat kuat. Program pemerintah yang Anda emban bertentangan dengan tradisi setempat, sehingga masyarakat menolak. Para tokoh adat menyatakan program ini akan merusak nilai leluhur. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o21_0"><input type="radio" name="q21" value="0" onchange="onAns(21,0)"><span><strong>A.</strong> Saya berdialog dengan para tokoh adat untuk memahami nilai yang mendasari penolakan dan mencari titik kompromi yang dapat diterima kedua belah pihak.</span></label>
+<label class="opt" id="o21_1"><input type="radio" name="q21" value="1" onchange="onAns(21,1)"><span><strong>B.</strong> Saya tetap menjalankan program sesuai mandat sambil mengadakan sosialisasi intensif agar masyarakat memahami manfaatnya.</span></label>
+<label class="opt" id="o21_2"><input type="radio" name="q21" value="2" onchange="onAns(21,2)"><span><strong>C.</strong> Saya mengajukan penundaan program kepada pimpinan sambil menyampaikan dinamika di lapangan sebagai bahan pertimbangan.</span></label>
+<label class="opt" id="o21_3"><input type="radio" name="q21" value="3" onchange="onAns(21,3)"><span><strong>D.</strong> Saya melibatkan tokoh agama sebagai mediator karena pengaruhnya biasanya lebih kuat dari tokoh adat dalam mengubah pandangan.</span></label>
+<label class="opt" id="o21_4"><input type="radio" name="q21" value="4" onchange="onAns(21,4)"><span><strong>E.</strong> Saya mendokumentasikan penolakan sebagai bahan kajian sambil terus menjalankan program sesuai mandat yang diterima.</span></label>
+</div>
+</div>
+<div class="qcard" id="q22">
+<div class="qmeta"><span class="qnum">Soal 22</span><span class="qmat">Sosial Budaya</span><span class="skbdg" id="sb22"></span></div>
+<div class="qtxt">Anda adalah seorang kepala seksi. Salah satu staf Anda yang baru berasal dari luar daerah sering menjadi bahan candaan rekan-rekan lain karena logat bicaranya yang berbeda. Staf tersebut mulai terlihat tidak nyaman dan sering absen. Apa tindakan Anda?</div>
+<div class="opts">
+<label class="opt" id="o22_0"><input type="radio" name="q22" value="0" onchange="onAns(22,0)"><span><strong>A.</strong> Saya menegur rekan-rekan yang bercanda bahwa perilaku tersebut tidak pantas, sekaligus mendekati staf baru untuk menunjukkan dukungan.</span></label>
+<label class="opt" id="o22_1"><input type="radio" name="q22" value="1" onchange="onAns(22,1)"><span><strong>B.</strong> Saya melaporkan situasi ini kepada atasan agar ada teguran resmi karena berpotensi melanggar etika di lingkungan kerja.</span></label>
+<label class="opt" id="o22_2"><input type="radio" name="q22" value="2" onchange="onAns(22,2)"><span><strong>C.</strong> Saya tidak terlibat dalam candaan tersebut dan membiarkan staf baru membuktikan diri sehingga candaan berhenti dengan sendirinya.</span></label>
+<label class="opt" id="o22_3"><input type="radio" name="q22" value="3" onchange="onAns(22,3)"><span><strong>D.</strong> Saya mengajak staf baru berbicara pribadi dan menyarankannya agar tidak terlalu sensitif karena candaan tersebut tidak bermaksud jahat.</span></label>
+<label class="opt" id="o22_4"><input type="radio" name="q22" value="4" onchange="onAns(22,4)"><span><strong>E.</strong> Saya memperkenalkan budaya daerah asal staf baru kepada seluruh tim agar perbedaan menjadi kekuatan yang dirayakan bersama.</span></label>
+</div>
+</div>
+<div class="qcard" id="q23">
+<div class="qmeta"><span class="qnum">Soal 23</span><span class="qmat">Sosial Budaya</span><span class="skbdg" id="sb23"></span></div>
+<div class="qtxt">Anda adalah ketua panitia acara kantor. Beberapa staf yang beragama minoritas menyampaikan ketidaknyamanan karena seluruh acara diwarnai nuansa agama mayoritas secara dominan. Bagaimana sikap Anda?</div>
+<div class="opts">
+<label class="opt" id="o23_0"><input type="radio" name="q23" value="0" onchange="onAns(23,0)"><span><strong>A.</strong> Saya meninjau ulang susunan acara dan memastikan setiap elemen bersifat inklusif sehingga semua peserta merasa dihargai tanpa mengurangi esensi acara.</span></label>
+<label class="opt" id="o23_1"><input type="radio" name="q23" value="1" onchange="onAns(23,1)"><span><strong>B.</strong> Saya menjelaskan bahwa nuansa tersebut adalah bagian dari budaya mayoritas yang sudah lama menjadi tradisi kantor.</span></label>
+<label class="opt" id="o23_2"><input type="radio" name="q23" value="2" onchange="onAns(23,2)"><span><strong>C.</strong> Saya menyarankan staf yang merasa tidak nyaman untuk tidak mengikuti bagian acara yang membuat mereka keberatan.</span></label>
+<label class="opt" id="o23_3"><input type="radio" name="q23" value="3" onchange="onAns(23,3)"><span><strong>D.</strong> Saya meminta pendapat seluruh peserta melalui survei internal sebelum mengambil keputusan apapun.</span></label>
+<label class="opt" id="o23_4"><input type="radio" name="q23" value="4" onchange="onAns(23,4)"><span><strong>E.</strong> Saya meneruskan aspirasi staf tersebut kepada atasan dan menyerahkan keputusan sepenuhnya kepada pimpinan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q24">
+<div class="qmeta"><span class="qnum">Soal 24</span><span class="qmat">Sosial Budaya</span><span class="skbdg" id="sb24"></span></div>
+<div class="qtxt">Anda adalah koordinator program pemberdayaan masyarakat di wilayah dengan komposisi penduduk sangat beragam dan kerap terjadi konflik laten antar kelompok. Bagaimana strategi Anda menjalankan program ini?</div>
+<div class="opts">
+<label class="opt" id="o24_0"><input type="radio" name="q24" value="0" onchange="onAns(24,0)"><span><strong>A.</strong> Saya merancang mekanisme partisipasi yang setara bagi semua kelompok, melibatkan tokoh dari masing-masing komunitas, dan membangun forum komunikasi rutin.</span></label>
+<label class="opt" id="o24_1"><input type="radio" name="q24" value="1" onchange="onAns(24,1)"><span><strong>B.</strong> Saya menjalankan program dengan standar seragam bagi semua kelompok karena perlakuan sama adalah bentuk keadilan yang objektif.</span></label>
+<label class="opt" id="o24_2"><input type="radio" name="q24" value="2" onchange="onAns(24,2)"><span><strong>C.</strong> Saya memprioritaskan kelompok yang paling rentan terlebih dahulu dan memperluas program secara bertahap kepada kelompok lain.</span></label>
+<label class="opt" id="o24_3"><input type="radio" name="q24" value="3" onchange="onAns(24,3)"><span><strong>D.</strong> Saya bekerja sama hanya melalui pemerintah desa dan tokoh formal setempat dan membiarkan mereka yang mendistribusikan program.</span></label>
+<label class="opt" id="o24_4"><input type="radio" name="q24" value="4" onchange="onAns(24,4)"><span><strong>E.</strong> Saya melakukan survei kebutuhan komprehensif terlebih dahulu sebelum merancang program agar bebas dari tekanan kelompok manapun.</span></label>
+</div>
+</div>
+<div class="qcard" id="q25">
+<div class="qmeta"><span class="qnum">Soal 25</span><span class="qmat">Sosial Budaya</span><span class="skbdg" id="sb25"></span></div>
+<div class="qtxt">Anda adalah kepala divisi yang baru. Anda mendapati bahwa kebiasaan selama ini di divisi tersebut adalah memberikan peluang pengembangan karier lebih cepat kepada kelompok tertentu dibandingkan kelompok lainnya. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o25_0"><input type="radio" name="q25" value="0" onchange="onAns(25,0)"><span><strong>A.</strong> Saya menyusun sistem penilaian dan pengembangan karier yang transparan dan berbasis kinerja sehingga berlaku adil untuk semua pihak.</span></label>
+<label class="opt" id="o25_1"><input type="radio" name="q25" value="1" onchange="onAns(25,1)"><span><strong>B.</strong> Saya tidak berani mengubah kebiasaan yang sudah ada karena saya orang baru dan tidak ingin menimbulkan konflik.</span></label>
+<label class="opt" id="o25_2"><input type="radio" name="q25" value="2" onchange="onAns(25,2)"><span><strong>C.</strong> Saya meninjau ulang mekanisme pengembangan karier yang berlaku dan mengusulkan perbaikan kepada atasan.</span></label>
+<label class="opt" id="o25_3"><input type="radio" name="q25" value="3" onchange="onAns(25,3)"><span><strong>D.</strong> Saya berharap kelompok yang selama ini dirugikan akan mendapat kesempatan yang sama seiring berjalannya waktu.</span></label>
+<label class="opt" id="o25_4"><input type="radio" name="q25" value="4" onchange="onAns(25,4)"><span><strong>E.</strong> Saya mengakomodasi kebutuhan semua kelompok secara adil dan proporsional sesuai dengan kompetensi yang dimiliki.</span></label>
+</div>
+</div>
+<div class="sec"><h2>BAGIAN 4: TEKNOLOGI INFORMASI DAN KOMUNIKASI (TIK)</h2></div>
+<div class="qcard" id="q26">
+<div class="qmeta"><span class="qnum">Soal 26</span><span class="qmat">TIK</span><span class="skbdg" id="sb26"></span></div>
+<div class="qtxt">Anda menerima email dari alamat yang sangat mirip dengan email resmi atasan, meminta Anda segera mengirimkan data pegawai yang bersifat rahasia ke tautan tertentu dengan alasan sangat mendesak. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o26_0"><input type="radio" name="q26" value="0" onchange="onAns(26,0)"><span><strong>A.</strong> Saya tidak langsung mengikuti instruksi dan terlebih dahulu memverifikasi keaslian email tersebut dengan menghubungi atasan melalui telepon atau bertemu langsung.</span></label>
+<label class="opt" id="o26_1"><input type="radio" name="q26" value="1" onchange="onAns(26,1)"><span><strong>B.</strong> Saya memeriksa domain email secara teliti dan memenuhi permintaan tersebut jika terlihat mirip dengan email resmi.</span></label>
+<label class="opt" id="o26_2"><input type="radio" name="q26" value="2" onchange="onAns(26,2)"><span><strong>C.</strong> Saya membalas email tersebut dan meminta konfirmasi lebih lanjut sebelum mengirimkan data yang diminta.</span></label>
+<label class="opt" id="o26_3"><input type="radio" name="q26" value="3" onchange="onAns(26,3)"><span><strong>D.</strong> Saya meneruskan email tersebut kepada rekan kerja untuk meminta pendapat apakah email ini mencurigakan.</span></label>
+<label class="opt" id="o26_4"><input type="radio" name="q26" value="4" onchange="onAns(26,4)"><span><strong>E.</strong> Saya mengabaikan email tersebut tanpa melapor karena jika benar-benar penting atasan pasti akan menghubungi langsung.</span></label>
+</div>
+</div>
+<div class="qcard" id="q27">
+<div class="qmeta"><span class="qnum">Soal 27</span><span class="qmat">TIK</span><span class="skbdg" id="sb27"></span></div>
+<div class="qtxt">Instansi Anda akan menerapkan sistem informasi digital baru menggantikan proses manual. Anda adalah orang yang paling memahami teknologi di unit, sementara rekan-rekan senior merasa cemas dan enggan berubah. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o27_0"><input type="radio" name="q27" value="0" onchange="onAns(27,0)"><span><strong>A.</strong> Saya menawarkan diri untuk mendampingi rekan-rekan belajar, menyederhanakan penjelasan teknis, dan menyampaikan hambatan di lapangan kepada manajemen.</span></label>
+<label class="opt" id="o27_1"><input type="radio" name="q27" value="1" onchange="onAns(27,1)"><span><strong>B.</strong> Saya menyarankan manajemen untuk mengadakan pelatihan wajib yang intensif sebagai solusi sistemik.</span></label>
+<label class="opt" id="o27_2"><input type="radio" name="q27" value="2" onchange="onAns(27,2)"><span><strong>C.</strong> Saya fokus menguasai sistem baru untuk diri sendiri dan membantu rekan hanya jika diminta.</span></label>
+<label class="opt" id="o27_3"><input type="radio" name="q27" value="3" onchange="onAns(27,3)"><span><strong>D.</strong> Saya membuat panduan tertulis yang mudah dipahami dan mendistribusikannya agar rekan dapat belajar mandiri.</span></label>
+<label class="opt" id="o27_4"><input type="radio" name="q27" value="4" onchange="onAns(27,4)"><span><strong>E.</strong> Saya mengingatkan rekan bahwa penguasaan sistem baru akan dinilai dalam evaluasi kinerja.</span></label>
+</div>
+</div>
+<div class="qcard" id="q28">
+<div class="qmeta"><span class="qnum">Soal 28</span><span class="qmat">TIK</span><span class="skbdg" id="sb28"></span></div>
+<div class="qtxt">Anda mendapati rekan kerja menggunakan software bajakan di komputer kantor karena merasa fiturnya sangat diperlukan untuk pekerjaan dan anggaran tidak mencukupi untuk membeli lisensi resmi. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o28_0"><input type="radio" name="q28" value="0" onchange="onAns(28,0)"><span><strong>A.</strong> Saya memberitahu rekan tentang risiko hukum dan keamanannya, lalu bersama mengusulkan kepada manajemen untuk menganggarkan lisensi resmi atau mencari alternatif open-source yang legal.</span></label>
+<label class="opt" id="o28_1"><input type="radio" name="q28" value="1" onchange="onAns(28,1)"><span><strong>B.</strong> Saya langsung melaporkan kepada atasan karena penggunaan software ilegal adalah pelanggaran yang tidak bisa dibiarkan.</span></label>
+<label class="opt" id="o28_2"><input type="radio" name="q28" value="2" onchange="onAns(28,2)"><span><strong>C.</strong> Saya mengabaikannya karena banyak instansi dalam situasi serupa akibat keterbatasan anggaran dan belum ada dampak nyata.</span></label>
+<label class="opt" id="o28_3"><input type="radio" name="q28" value="3" onchange="onAns(28,3)"><span><strong>D.</strong> Saya membantu rekan mencari freeware yang legal sebagai solusi sementara sambil menunggu proses pengadaan lisensi.</span></label>
+<label class="opt" id="o28_4"><input type="radio" name="q28" value="4" onchange="onAns(28,4)"><span><strong>E.</strong> Saya meminta rekan untuk segera menghapus software ilegal tersebut dan menggunakan versi terbatas yang legal.</span></label>
+</div>
+</div>
+<div class="qcard" id="q29">
+<div class="qmeta"><span class="qnum">Soal 29</span><span class="qmat">TIK</span><span class="skbdg" id="sb29"></span></div>
+<div class="qtxt">Anda seorang mahasiswa yang sedang melakukan penelitian bersama tim. Seorang teman merekomendasikan situs web yang memberikan akses gratis ke jurnal berbayar secara ilegal. Anda sedang butuh jurnal tersebut untuk menyelesaikan penelitian. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o29_0"><input type="radio" name="q29" value="0" onchange="onAns(29,0)"><span><strong>A.</strong> Saya menolak menggunakan situs ilegal dan mengatakan bahwa tindakan tim sangat tidak tepat dan menyalahi aturan.</span></label>
+<label class="opt" id="o29_1"><input type="radio" name="q29" value="1" onchange="onAns(29,1)"><span><strong>B.</strong> Saya menggunakan situs ilegal tersebut karena desakan waktu dan berjanji tidak akan mengulanginya lagi.</span></label>
+<label class="opt" id="o29_2"><input type="radio" name="q29" value="2" onchange="onAns(29,2)"><span><strong>C.</strong> Saya menggunakan situs tersebut sambil tetap mencantumkan referensi resmi agar tidak tampak bermasalah.</span></label>
+<label class="opt" id="o29_3"><input type="radio" name="q29" value="3" onchange="onAns(29,3)"><span><strong>D.</strong> Saya mencari solusi lain dengan menggunakan situs resmi yang menyediakan jurnal gratis yang legal.</span></label>
+<label class="opt" id="o29_4"><input type="radio" name="q29" value="4" onchange="onAns(29,4)"><span><strong>E.</strong> Saya membayar biaya berlangganan pribadi agar dapat mengakses jurnal ilmiah di situs yang resmi dan legal.</span></label>
+</div>
+</div>
+<div class="qcard" id="q30">
+<div class="qmeta"><span class="qnum">Soal 30</span><span class="qmat">TIK</span><span class="skbdg" id="sb30"></span></div>
+<div class="qtxt">Selama ini Anda mampu melaksanakan tugas dengan baik secara manual. Namun prosedur kerja terbaru mewajibkan Anda menggunakan aplikasi berbasis komputer. Hal ini membuat Anda harus mengubah kebiasaan kerja sehari-hari. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o30_0"><input type="radio" name="q30" value="0" onchange="onAns(30,0)"><span><strong>A.</strong> Saya mempelajari aplikasi tersebut secara aktif, mengikuti pelatihan yang tersedia, dan beradaptasi karena saya percaya manfaatnya bagi pelaksanaan tugas ke depan.</span></label>
+<label class="opt" id="o30_1"><input type="radio" name="q30" value="1" onchange="onAns(30,1)"><span><strong>B.</strong> Saya meminta izin pimpinan untuk tetap melaksanakan tugas dengan cara lama selama masa transisi berlangsung.</span></label>
+<label class="opt" id="o30_2"><input type="radio" name="q30" value="2" onchange="onAns(30,2)"><span><strong>C.</strong> Saya mempelajari hanya fitur-fitur yang paling sering saya gunakan agar tidak terlalu banyak menghabiskan waktu.</span></label>
+<label class="opt" id="o30_3"><input type="radio" name="q30" value="3" onchange="onAns(30,3)"><span><strong>D.</strong> Saya meminta staf junior yang lebih paham teknologi untuk membantu setiap kali saya menggunakan aplikasi tersebut.</span></label>
+<label class="opt" id="o30_4"><input type="radio" name="q30" value="4" onchange="onAns(30,4)"><span><strong>E.</strong> Saya mengusulkan kepada pimpinan agar diadakan pelatihan bagi seluruh karyawan sebelum aplikasi diwajibkan.</span></label>
+</div>
+</div>
+<div class="sec"><h2>BAGIAN 5: PROFESIONALISME</h2></div>
+<div class="qcard" id="q31">
+<div class="qmeta"><span class="qnum">Soal 31</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb31"></span></div>
+<div class="qtxt">Atasan Anda memberikan instruksi yang menurut Anda mengandung kekeliruan teknis yang dapat merugikan instansi. Atasan Anda dikenal tidak suka dikritik oleh bawahan. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o31_0"><input type="radio" name="q31" value="0" onchange="onAns(31,0)"><span><strong>A.</strong> Saya menyampaikan keberatan kepada atasan disertai fakta dan argumentasi teknis yang objektif yang saya ketahui saja.</span></label>
+<label class="opt" id="o31_1"><input type="radio" name="q31" value="1" onchange="onAns(31,1)"><span><strong>B.</strong> Saya melaksanakan instruksi tersebut karena menentang pimpinan dapat dianggap tidak loyal dan berisiko bagi karier.</span></label>
+<label class="opt" id="o31_2"><input type="radio" name="q31" value="2" onchange="onAns(31,2)"><span><strong>C.</strong> Saya meminta pendapat rekan senior terlebih dahulu untuk memastikan analisis saya benar sebelum menyampaikan keberatan.</span></label>
+<label class="opt" id="o31_3"><input type="radio" name="q31" value="3" onchange="onAns(31,3)"><span><strong>D.</strong> Saya menyampaikan keberatan melalui rekan yang lebih dekat dengan atasan sebagai perantara agar tidak menimbulkan ketegangan.</span></label>
+<label class="opt" id="o31_4"><input type="radio" name="q31" value="4" onchange="onAns(31,4)"><span><strong>E.</strong> Saya melaksanakan instruksi sambil mendokumentasikan prosesnya untuk melindungi diri jika terjadi permasalahan kemudian.</span></label>
+</div>
+</div>
+<div class="qcard" id="q32">
+<div class="qmeta"><span class="qnum">Soal 32</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb32"></span></div>
+<div class="qtxt">Anda menyadari telah membuat kesalahan dalam laporan yang sudah dikirimkan ke pusat dan sudah dijadikan bahan pengambilan keputusan. Kesalahan tersebut belum diketahui oleh siapapun. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o32_0"><input type="radio" name="q32" value="0" onchange="onAns(32,0)"><span><strong>A.</strong> Saya segera melaporkan kepada atasan dan mengatakan bahwa kesalahan tersebut perlu dipertimbangkan karena bukan hal besar.</span></label>
+<label class="opt" id="o32_1"><input type="radio" name="q32" value="1" onchange="onAns(32,1)"><span><strong>B.</strong> Saya menunggu apakah pihak pusat mendeteksi kesalahan tersebut sebelum melapor agar reputasi tidak rusak tanpa alasan jelas.</span></label>
+<label class="opt" id="o32_2"><input type="radio" name="q32" value="2" onchange="onAns(32,2)"><span><strong>C.</strong> Saya mengirimkan laporan perbaikan diam-diam ke pusat tanpa memberitahu atasan agar bisa diperbaiki sebelum diketahui.</span></label>
+<label class="opt" id="o32_3"><input type="radio" name="q32" value="3" onchange="onAns(32,3)"><span><strong>D.</strong> Saya mengonsultasikan masalah ini kepada rekan kepercayaan untuk mendapat saran sebelum mengambil tindakan.</span></label>
+<label class="opt" id="o32_4"><input type="radio" name="q32" value="4" onchange="onAns(32,4)"><span><strong>E.</strong> Saya membuat addendum perbaikan data tanpa secara eksplisit mengakui adanya kesalahan sebelumnya.</span></label>
+</div>
+</div>
+<div class="qcard" id="q33">
+<div class="qmeta"><span class="qnum">Soal 33</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb33"></span></div>
+<div class="qtxt">Target kinerja Anda sangat tinggi dan tekanan pekerjaan sedang memuncak. Seorang rekan menawarkan cara pintas yang tidak sepenuhnya sesuai prosedur namun bisa mempercepat pencapaian target. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o33_0"><input type="radio" name="q33" value="0" onchange="onAns(33,0)"><span><strong>A.</strong> Saya menerima tawaran tersebut untuk kali ini karena situasi mendesak dan berkomitmen kembali ke prosedur setelah mereda.</span></label>
+<label class="opt" id="o33_1"><input type="radio" name="q33" value="1" onchange="onAns(33,1)"><span><strong>B.</strong> Saya menolak untuk diri sendiri namun tidak melarang rekan menggunakannya karena setiap orang bertanggung jawab atas pilihannya masing-masing.</span></label>
+<label class="opt" id="o33_2"><input type="radio" name="q33" value="2" onchange="onAns(33,2)"><span><strong>C.</strong> Saya melaporkan tawaran tersebut kepada atasan karena mengindikasikan adanya celah prosedur yang perlu diperbaiki.</span></label>
+<label class="opt" id="o33_3"><input type="radio" name="q33" value="3" onchange="onAns(33,3)"><span><strong>D.</strong> Saya menganalisis terlebih dahulu apakah cara pintas itu benar-benar melanggar prosedur atau hanya inovasi yang belum diformalkan.</span></label>
+<label class="opt" id="o33_4"><input type="radio" name="q33" value="4" onchange="onAns(33,4)"><span><strong>E.</strong> Saya menolak cara pintas tersebut karena integritas lebih penting dari target jangka pendek dan mendiskusikan prioritas pekerjaan dengan atasan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q34">
+<div class="qmeta"><span class="qnum">Soal 34</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb34"></span></div>
+<div class="qtxt">Anda baru saja dipromosikan menjadi kepala unit. Salah satu staf lama memiliki kinerja sangat tidak memadai, namun ia sangat disukai oleh seluruh tim karena kepribadiannya yang menyenangkan. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o34_0"><input type="radio" name="q34" value="0" onchange="onAns(34,0)"><span><strong>A.</strong> Saya melakukan penilaian kinerja secara objektif, memberikan umpan balik konstruktif, dan menyusun rencana peningkatan kinerja yang terukur.</span></label>
+<label class="opt" id="o34_1"><input type="radio" name="q34" value="1" onchange="onAns(34,1)"><span><strong>B.</strong> Saya menghindari konfrontasi mengingat senioritas dan popularitasnya, lalu mendistribusikan bebannya kepada staf lain yang lebih produktif.</span></label>
+<label class="opt" id="o34_2"><input type="radio" name="q34" value="2" onchange="onAns(34,2)"><span><strong>C.</strong> Saya meminta bantuan bagian kepegawaian untuk menangani staf tersebut agar tidak menimbulkan konflik di awal kepemimpinan.</span></label>
+<label class="opt" id="o34_3"><input type="radio" name="q34" value="3" onchange="onAns(34,3)"><span><strong>D.</strong> Saya memberikan tugas yang lebih sesuai dengan kemampuannya agar ada peran yang dapat dimaksimalkan.</span></label>
+<label class="opt" id="o34_4"><input type="radio" name="q34" value="4" onchange="onAns(34,4)"><span><strong>E.</strong> Saya membangun kepercayaan tim selama beberapa bulan terlebih dahulu sebelum menangani masalah kinerja staf tersebut.</span></label>
+</div>
+</div>
+<div class="qcard" id="q35">
+<div class="qmeta"><span class="qnum">Soal 35</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb35"></span></div>
+<div class="qtxt">Atasan Anda sering mengklaim hasil kerja tim Anda sebagai prestasi pribadinya kepada pimpinan yang lebih tinggi tanpa menyebut kontribusi anggota tim sama sekali. Hal ini mulai menurunkan motivasi tim. Apa yang Anda lakukan sebagai koordinator tim?</div>
+<div class="opts">
+<label class="opt" id="o35_0"><input type="radio" name="q35" value="0" onchange="onAns(35,0)"><span><strong>A.</strong> Saya menyampaikan kepada atasan secara profesional dan pribadi dampak yang dirasakan tim serta mengusulkan cara pelaporan kinerja yang lebih inklusif.</span></label>
+<label class="opt" id="o35_1"><input type="radio" name="q35" value="1" onchange="onAns(35,1)"><span><strong>B.</strong> Saya memastikan kontribusi tim terdokumentasi dengan baik dalam setiap laporan internal sebagai bukti tertulis.</span></label>
+<label class="opt" id="o35_2"><input type="radio" name="q35" value="2" onchange="onAns(35,2)"><span><strong>C.</strong> Saya membangun komunikasi langsung dengan pimpinan yang lebih tinggi dalam berbagai kesempatan untuk memperkenalkan kapasitas tim.</span></label>
+<label class="opt" id="o35_3"><input type="radio" name="q35" value="3" onchange="onAns(35,3)"><span><strong>D.</strong> Saya mengajak seluruh anggota tim berdiskusi dan bersama memutuskan langkah yang akan diambil.</span></label>
+<label class="opt" id="o35_4"><input type="radio" name="q35" value="4" onchange="onAns(35,4)"><span><strong>E.</strong> Saya merelakan situasi tersebut dan fokus mempertahankan motivasi tim melalui pengakuan internal.</span></label>
+</div>
+</div>
+<div class="qcard" id="q36">
+<div class="qmeta"><span class="qnum">Soal 36</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb36"></span></div>
+<div class="qtxt">Di tengah pelaksanaan proyek besar yang Anda pimpin, Anda menyadari bahwa anggaran yang tersedia tidak akan cukup untuk menyelesaikan proyek sesuai rencana awal. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o36_0"><input type="radio" name="q36" value="0" onchange="onAns(36,0)"><span><strong>A.</strong> Saya menyelesaikan proyek dengan anggaran yang ada meski harus mengurangi kualitas di beberapa komponen yang tidak kritis.</span></label>
+<label class="opt" id="o36_1"><input type="radio" name="q36" value="1" onchange="onAns(36,1)"><span><strong>B.</strong> Saya menghentikan sementara pelaksanaan proyek sambil menunggu keputusan penambahan anggaran dari pimpinan.</span></label>
+<label class="opt" id="o36_2"><input type="radio" name="q36" value="2" onchange="onAns(36,2)"><span><strong>C.</strong> Saya bernegosiasi secara mandiri dengan vendor untuk menekan biaya tanpa melaporkan situasi ini kepada atasan.</span></label>
+<label class="opt" id="o36_3"><input type="radio" name="q36" value="3" onchange="onAns(36,3)"><span><strong>D.</strong> Saya segera melaporkan kondisi anggaran kepada atasan disertai analisis dan menyiapkan beberapa skenario solusi untuk diputuskan pimpinan.</span></label>
+<label class="opt" id="o36_4"><input type="radio" name="q36" value="4" onchange="onAns(36,4)"><span><strong>E.</strong> Saya mendokumentasikan semua pengeluaran secara rinci untuk membuktikan tidak ada salah kelola sebelum melaporkan kekurangan dana.</span></label>
+</div>
+</div>
+<div class="qcard" id="q37">
+<div class="qmeta"><span class="qnum">Soal 37</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb37"></span></div>
+<div class="qtxt">Kantor Anda menerapkan sistem presensi baru yang dikeluhkan banyak karyawan karena dianggap merepotkan. Rekan-rekan Anda menemukan cara mengakali sistem tersebut dan mengajak Anda untuk melakukan hal yang sama. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o37_0"><input type="radio" name="q37" value="0" onchange="onAns(37,0)"><span><strong>A.</strong> Saya mengikuti cara rekan-rekan demi solidaritas selama tindakan tersebut tidak merugikan perusahaan secara langsung.</span></label>
+<label class="opt" id="o37_1"><input type="radio" name="q37" value="1" onchange="onAns(37,1)"><span><strong>B.</strong> Saya menggunakan sistem presensi sesuai aturan ketika tidak ada rekan kerja yang melihat untuk menjaga kesan.</span></label>
+<label class="opt" id="o37_2"><input type="radio" name="q37" value="2" onchange="onAns(37,2)"><span><strong>C.</strong> Saya mengajak teman-teman untuk mengikuti sistem presensi baru dan membiasakan diri secara bertahap.</span></label>
+<label class="opt" id="o37_3"><input type="radio" name="q37" value="3" onchange="onAns(37,3)"><span><strong>D.</strong> Saya mengikuti aturan perusahaan namun tidak akan melaporkan apa yang dilakukan rekan-rekan kepada atasan.</span></label>
+<label class="opt" id="o37_4"><input type="radio" name="q37" value="4" onchange="onAns(37,4)"><span><strong>E.</strong> Saya menolak ikut mengakali sistem dan mengajak rekan untuk mengikuti aturan sambil menyarankan agar keluhan disampaikan secara resmi kepada manajemen.</span></label>
+</div>
+</div>
+<div class="qcard" id="q38">
+<div class="qmeta"><span class="qnum">Soal 38</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb38"></span></div>
+<div class="qtxt">Anda diminta mempresentasikan laporan kinerja instansi kepada pimpinan tinggi yang akan hadir tiga hari lagi. Materi yang harus disampaikan sangat kompleks dan sebagian datanya belum Anda kuasai. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o38_0"><input type="radio" name="q38" value="0" onchange="onAns(38,0)"><span><strong>A.</strong> Saya meminta atasan ikut hadir sebagai backup agar pertanyaan teknis yang sulit dapat dijawab oleh pimpinan.</span></label>
+<label class="opt" id="o38_1"><input type="radio" name="q38" value="1" onchange="onAns(38,1)"><span><strong>B.</strong> Saya mempelajari semua materi secara intensif, berkoordinasi dengan unit terkait untuk data yang belum saya kuasai, dan menyiapkan jawaban atas pertanyaan yang mungkin muncul.</span></label>
+<label class="opt" id="o38_2"><input type="radio" name="q38" value="2" onchange="onAns(38,2)"><span><strong>C.</strong> Saya fokus menguasai garis besar karena presentasi lebih membutuhkan kemampuan komunikasi daripada penguasaan detail teknis.</span></label>
+<label class="opt" id="o38_3"><input type="radio" name="q38" value="3" onchange="onAns(38,3)"><span><strong>D.</strong> Saya menyiapkan materi visual yang menarik karena tampilan profesional dapat meningkatkan kredibilitas.</span></label>
+<label class="opt" id="o38_4"><input type="radio" name="q38" value="4" onchange="onAns(38,4)"><span><strong>E.</strong> Saya mengusulkan presentasi ditunda hingga saya memiliki waktu lebih untuk menguasai seluruh materi.</span></label>
+</div>
+</div>
+<div class="qcard" id="q39">
+<div class="qmeta"><span class="qnum">Soal 39</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb39"></span></div>
+<div class="qtxt">Anda bekerja di koperasi simpan-pinjam. Target nasabah bulan ini belum tercapai karena karyawan bagian kredit ada yang sakit panjang. Minggu depan Anda harus mempresentasikan hasil kinerja dalam rapat. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o39_0"><input type="radio" name="q39" value="0" onchange="onAns(39,0)"><span><strong>A.</strong> Saya menggerakkan rekan lain untuk membantu meningkatkan kinerja tim agar target dapat semaksimal mungkin tercapai sebelum rapat.</span></label>
+<label class="opt" id="o39_1"><input type="radio" name="q39" value="1" onchange="onAns(39,1)"><span><strong>B.</strong> Saya mempresentasikan apa adanya sesuai capaian yang ada meski jauh dari target yang ditetapkan koperasi.</span></label>
+<label class="opt" id="o39_2"><input type="radio" name="q39" value="2" onchange="onAns(39,2)"><span><strong>C.</strong> Saya memahami target harus terpenuhi tetapi tidak berdaya karena staf kredit sedang sakit.</span></label>
+<label class="opt" id="o39_3"><input type="radio" name="q39" value="3" onchange="onAns(39,3)"><span><strong>D.</strong> Saya berupaya konsisten bekerja lebih keras sendiri dalam mendapatkan nasabah baru agar melampaui target.</span></label>
+<label class="opt" id="o39_4"><input type="radio" name="q39" value="4" onchange="onAns(39,4)"><span><strong>E.</strong> Saya berusaha memenuhi target dengan mengoptimalkan semua upaya yang dapat dilakukan dengan sumber daya yang ada.</span></label>
+</div>
+</div>
+<div class="qcard" id="q40">
+<div class="qmeta"><span class="qnum">Soal 40</span><span class="qmat">Profesionalisme</span><span class="skbdg" id="sb40"></span></div>
+<div class="qtxt">Anda adalah ketua divisi perancangan produk. Saat ini Anda dihadapkan pada tenggat beberapa klien penting yang hampir bersamaan, sementara staf Anda sangat terbatas. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o40_0"><input type="radio" name="q40" value="0" onchange="onAns(40,0)"><span><strong>A.</strong> Saya memaksimalkan seluruh sumber daya tim, memprioritaskan berdasarkan urgensi dan nilai strategis, serta bernegosiasi dengan klien jika diperlukan.</span></label>
+<label class="opt" id="o40_1"><input type="radio" name="q40" value="1" onchange="onAns(40,1)"><span><strong>B.</strong> Saya berusaha menyelesaikan semua rancangan dengan memaksimalkan kemampuan yang saya miliki meski harus bekerja ekstra.</span></label>
+<label class="opt" id="o40_2"><input type="radio" name="q40" value="2" onchange="onAns(40,2)"><span><strong>C.</strong> Saya bernegosiasi dengan para klien agar bersedia memberikan perpanjangan waktu penyelesaian.</span></label>
+<label class="opt" id="o40_3"><input type="radio" name="q40" value="3" onchange="onAns(40,3)"><span><strong>D.</strong> Saya meminta atasan untuk memaklumi keterbatasan kami dalam memenuhi semua tenggat yang ada.</span></label>
+<label class="opt" id="o40_4"><input type="radio" name="q40" value="4" onchange="onAns(40,4)"><span><strong>E.</strong> Saya mendahulukan klien yang memberikan keuntungan terbesar karena keterbatasan waktu dan sumber daya.</span></label>
+</div>
+</div>
+<div class="sec"><h2>BAGIAN 6: ANTI RADIKALISME</h2></div>
+<div class="qcard" id="q41">
+<div class="qmeta"><span class="qnum">Soal 41</span><span class="qmat">Anti Radikalisme</span><span class="skbdg" id="sb41"></span></div>
+<div class="qtxt">Anda mendapati rekan ASN secara aktif menyebarkan konten di media sosial yang berisi ajakan mengganti sistem pemerintahan yang sah dengan ideologi tertentu yang bertentangan dengan Pancasila. Ia adalah rekan yang selama ini baik kepada Anda. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o41_0"><input type="radio" name="q41" value="0" onchange="onAns(41,0)"><span><strong>A.</strong> Saya menegur rekan tersebut secara pribadi tentang konsekuensi hukum dan etika ASN, kemudian melaporkan kepada atasan atau bagian kepegawaian disertai bukti yang cukup.</span></label>
+<label class="opt" id="o41_1"><input type="radio" name="q41" value="1" onchange="onAns(41,1)"><span><strong>B.</strong> Saya melaporkan langsung ke aparat penegak hukum tanpa melalui saluran internal karena ini ancaman serius terhadap keamanan negara.</span></label>
+<label class="opt" id="o41_2"><input type="radio" name="q41" value="2" onchange="onAns(41,2)"><span><strong>C.</strong> Saya hanya mendiskusikan bahayanya secara pribadi dan memintanya menghapus konten tersebut tanpa melapor kepada atasan.</span></label>
+<label class="opt" id="o41_3"><input type="radio" name="q41" value="3" onchange="onAns(41,3)"><span><strong>D.</strong> Saya mengabaikannya karena media sosial adalah ruang pribadi yang tidak berkaitan langsung dengan tugas kedinasan.</span></label>
+<label class="opt" id="o41_4"><input type="radio" name="q41" value="4" onchange="onAns(41,4)"><span><strong>E.</strong> Saya memblokir kontennya dan menghindari interaksi agar tidak terlibat dalam masalah yang berisiko bagi diri sendiri.</span></label>
+</div>
+</div>
+<div class="qcard" id="q42">
+<div class="qmeta"><span class="qnum">Soal 42</span><span class="qmat">Anti Radikalisme</span><span class="skbdg" id="sb42"></span></div>
+<div class="qtxt">Anda menerima pesan broadcast dari seseorang yang mengajak untuk melakukan aksi unjuk rasa besar-besaran di seluruh kota karena menilai kepala daerah melakukan korupsi dan tidak mampu bekerja. Bagaimana sikap Anda?</div>
+<div class="opts">
+<label class="opt" id="o42_0"><input type="radio" name="q42" value="0" onchange="onAns(42,0)"><span><strong>A.</strong> Saya mengumpulkan informasi dari berbagai sumber yang valid untuk mengetahui kebenaran isi pesan tersebut sebelum menyikapi lebih lanjut.</span></label>
+<label class="opt" id="o42_1"><input type="radio" name="q42" value="1" onchange="onAns(42,1)"><span><strong>B.</strong> Saya mempercayai kebenaran pesan tersebut dan memenuhi ajakan untuk bergabung dalam aksi unjuk rasa.</span></label>
+<label class="opt" id="o42_2"><input type="radio" name="q42" value="2" onchange="onAns(42,2)"><span><strong>C.</strong> Saya berusaha memastikan kebenaran pesan di media massa dengan mencari informasi-informasi yang relevan.</span></label>
+<label class="opt" id="o42_3"><input type="radio" name="q42" value="3" onchange="onAns(42,3)"><span><strong>D.</strong> Saya mencermati dan menelaah kabar yang beredar secara rasional sebelum mengambil sikap.</span></label>
+<label class="opt" id="o42_4"><input type="radio" name="q42" value="4" onchange="onAns(42,4)"><span><strong>E.</strong> Saya mengajak teman-teman agar waspada terhadap provokasi yang datang melalui pesan broadcast.</span></label>
+</div>
+</div>
+<div class="qcard" id="q43">
+<div class="qmeta"><span class="qnum">Soal 43</span><span class="qmat">Anti Radikalisme</span><span class="skbdg" id="sb43"></span></div>
+<div class="qtxt">Anda mengetahui salah satu anggota keluarga mulai terpapar konten radikalisme dari internet dan menunjukkan perubahan pandangan yang mengkhawatirkan. Apa yang Anda lakukan sebagai ASN yang memahami isu ini?</div>
+<div class="opts">
+<label class="opt" id="o43_0"><input type="radio" name="q43" value="0" onchange="onAns(43,0)"><span><strong>A.</strong> Saya melakukan pendekatan personal dengan kasih sayang, membuka dialog, memperkenalkan narasi kontra-radikalisme, dan berkonsultasi dengan lembaga terkait jika kondisi memburuk.</span></label>
+<label class="opt" id="o43_1"><input type="radio" name="q43" value="1" onchange="onAns(43,1)"><span><strong>B.</strong> Saya melaporkan anggota keluarga tersebut kepada pihak berwenang karena potensi radikalisasi harus ditangani secara profesional.</span></label>
+<label class="opt" id="o43_2"><input type="radio" name="q43" value="2" onchange="onAns(43,2)"><span><strong>C.</strong> Saya memblokir semua akses internet anggota keluarga tersebut sebagai langkah cepat memutus paparan konten berbahaya.</span></label>
+<label class="opt" id="o43_3"><input type="radio" name="q43" value="3" onchange="onAns(43,3)"><span><strong>D.</strong> Saya memantau dari jarak aman karena intervensi terlalu dini justru dapat memperkuat resistensi dan memperburuk situasi.</span></label>
+<label class="opt" id="o43_4"><input type="radio" name="q43" value="4" onchange="onAns(43,4)"><span><strong>E.</strong> Saya mendiskusikan situasi ini dengan rekan ASN untuk mendapat perspektif tambahan sebelum mengambil tindakan.</span></label>
+</div>
+</div>
+<div class="qcard" id="q44">
+<div class="qmeta"><span class="qnum">Soal 44</span><span class="qmat">Anti Radikalisme</span><span class="skbdg" id="sb44"></span></div>
+<div class="qtxt">Anda diminta menjadi pembicara di forum komunitas. Di tengah diskusi, seorang peserta menyampaikan pertanyaan yang secara implisit mempertanyakan relevansi Pancasila sebagai dasar negara Indonesia saat ini. Apa respons Anda?</div>
+<div class="opts">
+<label class="opt" id="o44_0"><input type="radio" name="q44" value="0" onchange="onAns(44,0)"><span><strong>A.</strong> Saya merespons dengan tenang dan argumentatif, menjelaskan proses historis dan filosofis lahirnya Pancasila sebagai konsensus bangsa yang majemuk.</span></label>
+<label class="opt" id="o44_1"><input type="radio" name="q44" value="1" onchange="onAns(44,1)"><span><strong>B.</strong> Saya menghentikan pertanyaan tersebut karena mempertanyakan Pancasila berpotensi melanggar hukum dan tidak layak dibahas di forum publik.</span></label>
+<label class="opt" id="o44_2"><input type="radio" name="q44" value="2" onchange="onAns(44,2)"><span><strong>C.</strong> Saya menjawab singkat bahwa Pancasila sudah final dan tidak dapat diperdebatkan, lalu melanjutkan ke pertanyaan berikutnya.</span></label>
+<label class="opt" id="o44_3"><input type="radio" name="q44" value="3" onchange="onAns(44,3)"><span><strong>D.</strong> Saya mengalihkan topik secara halus dengan mengajukan pertanyaan balik yang mengarahkan diskusi ke arah lebih konstruktif.</span></label>
+<label class="opt" id="o44_4"><input type="radio" name="q44" value="4" onchange="onAns(44,4)"><span><strong>E.</strong> Saya mempersilakan peserta lain untuk merespons pertanyaan tersebut terlebih dahulu agar suasana lebih demokratis.</span></label>
+</div>
+</div>
+<div class="qcard" id="q45">
+<div class="qmeta"><span class="qnum">Soal 45</span><span class="qmat">Anti Radikalisme</span><span class="skbdg" id="sb45"></span></div>
+<div class="qtxt">Anda adalah seorang karyawan. Suasana kantor saat ini sangat memanas karena seorang rekan, Pak Budi, sangat agresif menjelek-jelekkan salah satu calon dalam pemilihan kepala daerah di depan rekan-rekan lain hingga hampir terjadi pertengkaran. Rekan lain mengajak Anda untuk melabrak Pak Budi bersama-sama. Apa yang Anda lakukan?</div>
+<div class="opts">
+<label class="opt" id="o45_0"><input type="radio" name="q45" value="0" onchange="onAns(45,0)"><span><strong>A.</strong> Saya menolak ikut melabrak dan menyarankan agar keluhan disampaikan kepada atasan melalui jalur formal untuk dimediasi.</span></label>
+<label class="opt" id="o45_1"><input type="radio" name="q45" value="1" onchange="onAns(45,1)"><span><strong>B.</strong> Saya menasihati Pak Budi secara langsung agar tidak bersikap agresif dalam berinteraksi dengan rekan kerja.</span></label>
+<label class="opt" id="o45_2"><input type="radio" name="q45" value="2" onchange="onAns(45,2)"><span><strong>C.</strong> Saya meredam kemarahan dan meminta dukungan atasan untuk menciptakan suasana kerja yang tenang kembali.</span></label>
+<label class="opt" id="o45_3"><input type="radio" name="q45" value="3" onchange="onAns(45,3)"><span><strong>D.</strong> Saya melaporkan situasi sebenarnya kepada atasan dan meminta agar ada mediasi antara Pak Budi dan rekan-rekan lain.</span></label>
+<label class="opt" id="o45_4"><input type="radio" name="q45" value="4" onchange="onAns(45,4)"><span><strong>E.</strong> Saya menolak ikut dan membiarkan rekan-rekan lain mengambil keputusan sendiri atas tindakan mereka.</span></label>
+</div>
+</div>
+  </div>
+  <div class="submit-area">
+    <button class="btn-sub" id="btnSub">&#10003; Selesai &amp; Lihat Skor</button>
+  </div>
+</div>
+</div>
+
+<script>
+var SCORES = [
+  [4,1,2,5,3],
+  [5,2,4,1,3],
+  [5,2,3,4,1],
+  [2,5,3,1,4],
+  [5,4,2,1,3],
+  [4,2,1,3,5],
+  [5,3,1,4,2],
+  [5,4,2,3,1],
+  [5,3,1,4,2],
+  [5,1,4,3,2],
+  [5,1,3,2,4],
+  [5,4,3,2,1],
+  [5,4,1,3,2],
+  [5,4,3,2,1],
+  [3,4,2,1,5],
+  [5,4,1,2,3],
+  [5,1,4,3,2],
+  [5,1,2,4,3],
+  [4,3,1,2,5],
+  [5,1,2,3,4],
+  [5,4,1,3,2],
+  [5,3,1,2,4],
+  [4,1,2,5,3],
+  [5,3,2,1,4],
+  [4,1,5,2,3],
+  [5,1,4,3,2],
+  [5,4,1,3,2],
+  [5,2,1,4,3],
+  [3,2,1,5,4],
+  [5,1,4,2,3],
+  [4,2,5,1,3],
+  [1,2,4,3,5],
+  [1,2,3,4,5],
+  [5,1,2,4,3],
+  [2,4,3,5,1],
+  [1,3,2,5,4],
+  [1,2,4,3,5],
+  [2,5,4,3,1],
+  [5,3,1,2,4],
+  [5,4,3,1,2],
+  [5,3,4,1,2],
+  [5,1,2,4,3],
+  [5,1,2,4,3],
+  [5,2,3,4,1],
+  [5,4,2,3,1],
+];
+var MATS = ["Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Pelayanan Publik","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Jejaring Kerja","Sosial Budaya","Sosial Budaya","Sosial Budaya","Sosial Budaya","Sosial Budaya","TIK","TIK","TIK","TIK","TIK","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Profesionalisme","Anti Radikalisme","Anti Radikalisme","Anti Radikalisme","Anti Radikalisme","Anti Radikalisme"];
+
+var ans = {};
+var total = 0;
+var submitted = false;
+var tLeft = 1200;
+var tInt = null;
+
+function onAns(no, val) {
+  if (submitted) return;
+  var was = ans.hasOwnProperty(no);
+  ans[no] = val;
+  if (!was) { total++; updateProg(); }
+  for (var i = 0; i < 5; i++) {
+    var el = document.getElementById("o" + no + "_" + i);
+    if (el) el.className = "opt" + (i === val ? " sel" : "");
+  }
+  var c = document.getElementById("q" + no);
+  if (c) c.className = "qcard";
+}
+
+function updateProg() {
+  var pct = Math.round((total / 45) * 100);
+  document.getElementById("progTxt").innerHTML = total + " / 45 dijawab";
+  document.getElementById("progFill").style.width = pct + "%";
+}
+
+function updateTimer() {
+  var m = Math.floor(tLeft / 60);
+  var s = tLeft % 60;
+  var mm = m < 10 ? "0" + m : "" + m;
+  var ss = s < 10 ? "0" + s : "" + s;
+  document.getElementById("timerTxt").innerHTML = mm + ":" + ss;
+  var tb = document.getElementById("timerBox");
+  if (tLeft <= 60) tb.className = "timer t-red";
+  else if (tLeft <= 300) tb.className = "timer t-orange";
+  else tb.className = "timer t-blue";
+}
+
+function startTimer() {
+  tInt = setInterval(function() {
+    if (submitted) { clearInterval(tInt); return; }
+    tLeft--;
+    updateTimer();
+    if (tLeft <= 0) {
+      clearInterval(tInt);
+      submitted = true;
+      document.getElementById("overlay").className = "overlay on";
+    }
+  }, 1000);
+}
+
+function showResult() {
+  var tot = 0;
+  var bag = {"Pelayanan Publik":[0,50],"Jejaring Kerja":[0,50],"Sosial Budaya":[0,25],"TIK":[0,25],"Profesionalisme":[0,50],"Anti Radikalisme":[0,25]};
+  for (var i = 0; i < 45; i++) {
+    var no = i + 1;
+    var v = ans.hasOwnProperty(no) ? ans[no] : -1;
+    var sc = v >= 0 ? SCORES[i][v] : 0;
+    tot += sc;
+    var m = MATS[i];
+    if (bag[m]) bag[m][0] += sc;
+    var bd = document.getElementById("sb" + no);
+    if (bd) { bd.innerHTML = "Skor: " + sc; bd.className = "skbdg on sk" + sc; }
+  }
+  var pct = Math.round((tot / 225) * 100);
+  var lbl = pct >= 90 ? "Luar Biasa!" : pct >= 75 ? "Bagus!" : pct >= 60 ? "Cukup Baik" : "Perlu Latihan Lagi";
+  document.getElementById("resScore").innerHTML = tot;
+  document.getElementById("resLabel").innerHTML = lbl + " (" + pct + "%)";
+  document.getElementById("resSub").innerHTML = "Nilai kamu " + tot + " dari maksimal 225 poin.";
+  var tbl = "<tr><th>Bagian</th><th>Skor</th><th>Max</th><th>%</th></tr>";
+  var keys = ["Pelayanan Publik","Jejaring Kerja","Sosial Budaya","TIK","Profesionalisme","Anti Radikalisme"];
+  for (var k = 0; k < keys.length; k++) {
+    var nm = keys[k];
+    var vs = bag[nm][0]; var vmx = bag[nm][1];
+    var p2 = Math.round((vs / vmx) * 100);
+    tbl += "<tr><td>" + nm + "</td><td><span class='pill'>" + vs + "</span></td><td>" + vmx + "</td><td>" + p2 + "%</td></tr>";
+  }
+  document.getElementById("resTable").innerHTML = tbl;
+  var rp = document.getElementById("resPanel");
+  rp.className = "res on";
+  rp.scrollIntoView({behavior:"smooth"});
+}
+
+function doSubmit() {
+  var un = [];
+  for (var i = 1; i <= 45; i++) { if (!ans.hasOwnProperty(i)) un.push(i); }
+  if (un.length > 0) {
+    var al = document.getElementById("alrt");
+    al.innerHTML = "Masih ada " + un.length + " soal belum dijawab (No: " + un.slice(0,8).join(", ") + (un.length > 8 ? "..." : "") + ")";
+    al.className = "alrt on";
+    for (var j = 0; j < un.length; j++) { var c = document.getElementById("q" + un[j]); if (c) c.className = "qcard err"; }
+    document.getElementById("q" + un[0]).scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  document.getElementById("alrt").className = "alrt";
+  submitted = true;
+  clearInterval(tInt);
+  showResult();
+}
+
+function doReview() {
+  for (var i = 0; i < 45; i++) {
+    var no = i + 1;
+    var v = ans.hasOwnProperty(no) ? ans[no] : -1;
+    var maxSk = Math.max(SCORES[i][0],SCORES[i][1],SCORES[i][2],SCORES[i][3],SCORES[i][4]);
+    for (var j = 0; j < 5; j++) {
+      var el = document.getElementById("o" + no + "_" + j);
+      if (!el) continue;
+      el.className = "opt";
+      if (j === v) { el.className = "opt " + (SCORES[i][j] === maxSk ? "ok" : "no"); }
+      else if (SCORES[i][j] === maxSk) { el.className = "opt ok"; }
+    }
+  }
+  document.getElementById("q1").scrollIntoView({behavior:"smooth"});
+}
+
+function doReset() {
+  ans = {}; total = 0; submitted = false; tLeft = 1200;
+  updateProg(); updateTimer();
+  document.getElementById("resPanel").className = "res";
+  document.getElementById("alrt").className = "alrt";
+  var radios = document.querySelectorAll("input[type=radio]");
+  for (var i = 0; i < radios.length; i++) radios[i].checked = false;
+  var opts = document.querySelectorAll(".opt");
+  for (var i = 0; i < opts.length; i++) opts[i].className = "opt";
+  var cards = document.querySelectorAll(".qcard");
+  for (var i = 0; i < cards.length; i++) cards[i].className = "qcard";
+  var bds = document.querySelectorAll(".skbdg");
+  for (var i = 0; i < bds.length; i++) { bds[i].className = "skbdg"; bds[i].innerHTML = ""; }
+  clearInterval(tInt);
+  startTimer();
+  window.scrollTo(0,0);
+}
+
+document.getElementById("btnMulai").onclick = function() {
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("mainContent").style.display = "block";
+  startTimer();
+  window.scrollTo(0,0);
+};
+document.getElementById("btnOv").onclick = function() {
+  document.getElementById("overlay").className = "overlay";
+  showResult();
+};
+document.getElementById("btnSub").onclick = doSubmit;
+document.getElementById("btnRev").onclick = doReview;
+document.getElementById("btnRst").onclick = doReset;
+</script>
+</body>
+</html>
